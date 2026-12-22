@@ -60,8 +60,15 @@ class ReporterBase(service.BuildbotService):
 
         if self.name is None:
             self.name = self.__class__.__name__
-            for g in generators:
-                self.name += "_" + g.generate_name()
+            #LLVM_LOCAL_BEGIN
+            # Generated name could be very long in some cases.
+            # We still want each name to be unique, but we also
+            # want it short.
+            g_names = [g.generate_name() for g in generators]
+            if g_names:
+                s = "_".join(g_names)
+                self.name = f"{self.name}_{hash(s)}" if len(s) > 64 else f"{self.name}_{s}"
+            #LLVM_LOCAL_END
 
     @defer.inlineCallbacks
     def reconfigService(self, generators: list[Any]) -> InlineCallbacksType[None]:  # type: ignore[override]
