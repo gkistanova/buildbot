@@ -81,6 +81,8 @@ class BuildersConnectorComponent(base.DBConnectorComponent):
         projectid: int | None,
         tags: list[str | int],
     ) -> InlineCallbacksType[None]:
+        # Make sure the correct types as we somehow get ids as strings
+        builderid = int(builderid)
         # convert to tag IDs first, as necessary
         def toTagid(tag: str | int) -> defer.Deferred[int]:
             if isinstance(tag, int):
@@ -138,6 +140,8 @@ class BuildersConnectorComponent(base.DBConnectorComponent):
     def addBuilderMaster(
         self, builderid: int | None = None, masterid: int | None = None
     ) -> defer.Deferred[None]:
+        builderid = int(builderid)
+        masterid = int(masterid)
         def thd(conn: sa.engine.Connection, no_recurse: bool = False) -> None:
             try:
                 tbl = self.db.model.builder_masters
@@ -153,6 +157,8 @@ class BuildersConnectorComponent(base.DBConnectorComponent):
     def removeBuilderMaster(
         self, builderid: int | None = None, masterid: int | None = None
     ) -> defer.Deferred[None]:
+        builderid = int(builderid)
+        masterid = int(masterid)
         def thd(conn: sa.engine.Connection, no_recurse: bool = False) -> None:
             tbl = self.db.model.builder_masters
             conn.execute(
@@ -183,6 +189,7 @@ class BuildersConnectorComponent(base.DBConnectorComponent):
                 limiting_bm_tbl = bm_tbl.alias('limiting_bm')
                 j = j.join(limiting_bm_tbl, onclause=bldr_tbl.c.id == limiting_bm_tbl.c.builderid)
             if workerid is not None:
+                workerid = int(workerid)
                 j = j.join(configured_workers_tbl)
             q = (
                 sa
@@ -200,12 +207,16 @@ class BuildersConnectorComponent(base.DBConnectorComponent):
             )
             if masterid is not None:
                 # filter the masterid from the limiting table
+                masterid = int(masterid)
                 q = q.where(limiting_bm_tbl.c.masterid == masterid)
             if projectid is not None:
+                projectid = int(projectid)
                 q = q.where(bldr_tbl.c.projectid == projectid)
             if workerid is not None:
+                workerid = int(workerid)
                 q = q.where(configured_workers_tbl.c.workerid == workerid)
             if _builderid is not None:
+                _builderid = int(_builderid)
                 q = q.where(bldr_tbl.c.id == _builderid)
 
             # build up a intermediate builder id -> tag names map (fixes performance issue #3396)
