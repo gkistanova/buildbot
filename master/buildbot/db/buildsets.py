@@ -205,6 +205,7 @@ class BuildsetsConnectorComponent(base.DBConnectorComponent):
         results: int,
         complete_at: datetime.datetime | None = None,
     ) -> InlineCallbacksType[None]:
+        bsid = int(bsid) # Must be integer, not a string representation.
         if complete_at is not None:
             complete_at_epoch = datetime2epoch(complete_at)
         else:
@@ -226,6 +227,7 @@ class BuildsetsConnectorComponent(base.DBConnectorComponent):
         yield self.db.pool.do(thd)
 
     def getBuildset(self, bsid: int) -> defer.Deferred[BuildSetModel | None]:
+        bsid = int(bsid) # Must be integer, not a string representation.
         def thd(conn: sa.engine.Connection) -> BuildSetModel | None:
             bs_tbl = self.db.model.buildsets
             q = bs_tbl.select().where(bs_tbl.c.id == bsid)
@@ -291,6 +293,7 @@ class BuildsetsConnectorComponent(base.DBConnectorComponent):
 
     @base.cached("BuildsetProperties")
     def getBuildsetProperties(self, bsid: int) -> defer.Deferred[BsProps]:
+        bsid = int(bsid) # Must be integer, not a string representation.
         def thd(conn: sa.engine.Connection) -> BsProps:
             bsp_tbl = self.db.model.buildset_properties
             q = sa.select(
